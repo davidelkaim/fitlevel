@@ -2,7 +2,7 @@
 
 אפליקציית אימונים (PWA) עם רמות, דרגות וקהילה.
 
-- `app/fitlevel-v7-current.html` - האפליקציה העדכנית (קובץ אחד)
+- `app/fitlevel-v8-current.html` - האפליקציה העדכנית (קובץ אחד)
 - `app/fitlevel-old-before-redesign.html` - הגרסה הישנה
 - `site/` - הקבצים שמועלים ל-Netlify (index.html, manifest, sw.js, icons)
 - `mockup-source/` - קוד יוצר המוקאפ וחלקי הקוד החדשים
