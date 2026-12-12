@@ -837,7 +837,7 @@ var TREX=Object.assign({"זה ימחק את כל הנתונים בכל המכש�
 OB_VIEWS.lang=function(){return '<div class="sp"></div><div style="text-align:center"><div style="font-size:48px">🌐</div><h1 style="margin:8px 0" dir="ltr">Language · שפה</h1><p class="mut" dir="ltr" style="margin:0 0 14px">Choose your language · בחרו שפה · Elige idioma · Choisis ta langue · Выберите язык · اختر لغتك</p></div>'+LANGS.map(function(p){return '<button class="obo" style="justify-content:center" onclick="obLang(\''+p[0]+'\')"><b style="font-size:20px">'+p[1]+'</b></button>'}).join("")+'<div class="sp"></div>'};
 function obLang(l){setLang(l);OB.step="welcome";render()}
 
-var APPV="19";
+var APPV="20";
 function obGoogleBtn(){return '<div class="mut" style="text-align:center;margin:10px 0 0">או</div><button class="btn sec" style="margin-top:8px;display:flex;align-items:center;justify-content:center;gap:10px" onclick="obGoogle()"><svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.1C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.6 5.9c4.4-4.1 7-10.1 7-17.6z"/><path fill="#FBBC05" d="M10.5 28.7c-.5-1.4-.8-3-.8-4.7s.3-3.2.8-4.7l-7.9-6.1C.9 16.4 0 20.1 0 24s.9 7.6 2.6 10.8l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.6-5.9c-2.1 1.4-4.9 2.3-8.3 2.3-6.3 0-11.6-4.1-13.5-9.8l-7.9 6.1C6.5 42.6 14.6 48 24 48z"/></svg>המשך עם Google</button>'}
 async function obGoogle(){obKeep();var e=$("oberr"),bad=function(m){OB.msg=m;if(e)e.textContent=m};var tb=$("obtm");if(tb&&!tb.checked)return bad("צריך לאשר את תנאי השימוש.");if(OB.busy)return;OB.busy=true;bad("פותחים את Google...");
  try{var c=await sbClient();if(!c)throw new Error("net");try{localStorage.setItem("fl_oauth","1")}catch(x){}
@@ -1129,6 +1129,20 @@ function prefsView(){return '<h1>'+nt("pSet")+'</h1>'+
  '<button class="btn sec" id="rsb" onclick="reset()">'+nt("pRs")+'</button>'+rsBox()}
 var __s19=settings;settings=function(){return view==="prefs"?prefsView():__s19()};
 var __n19=navOn;navOn=function(k){return view==="prefs"?k==="me":__n19(k)};
+
+/* ===== v20: progress screen is about progress (no profile inside) ===== */
+function prog(){var h=S.hist.slice(-10),cur=rk(),n=S.hist.length,
+ bars=h.map(function(x,i){var ht=Math.min(100,x.r*100);return '<rect x="'+(i*30+6)+'" y="'+(110-ht)+'" width="20" height="'+ht+'" rx="5" fill="var(--ac)"/><text x="'+(i*30+16)+'" y="126" font-size="10" text-anchor="middle" fill="var(--mut)">'+x.l+"</text>"}).join(""),
+ pr={};S.hist.forEach(function(x){x.ex.forEach(function(e){var v=e.a.reduce(function(a,b){return a+b},0);if(!pr[e.n]||v>pr[e.n].v)pr[e.n]={v:v,h:e.h,w:e.w}})});
+ var prs=Object.keys(pr).slice(-8).map(function(k){return '<div class="ex"><b>'+k+'</b> <span class="mut">· סה״כ '+pr[k].v+(pr[k].h?" שניות":" חזרות")+(pr[k].w?" · "+pr[k].w+" ק״ג":"")+"</span></div>"}).join(""),
+ avg=n?Math.round(S.hist.reduce(function(a,b){return a+b.r},0)/n*100):0,
+ em=CATS.map(function(x){var l=S.lv[x[0]];return '<div style="flex:1;display:flex;flex-direction:column;align-items:center">'+emb(rIdx(l),48)+'<span class="mut" style="font-size:12px">'+x[1]+" "+l+"</span></div>"}).join("");
+ return '<h1>התקדמות</h1>'+
+ '<div class="card hero row" style="gap:14px;align-items:center;cursor:pointer" onclick="go(\'ranks\')">'+hemb(cur,72)+'<div style="flex:1"><b class="dsp" style="font-size:20px">'+RN[cur]+'</b><div class="bar" style="margin-top:8px"><i style="width:'+rankPct()+'%"></i></div><div class="mut" style="font-size:12px;margin-top:4px">'+(cur<5?'לדרגה הבאה: '+RN[cur+1]+' · '+rankPct()+'%':'הגעתם לדרגה הגבוהה ביותר')+'</div></div></div>'+
+ gCard()+
+ '<div class="row" style="gap:8px;margin:0 0 14px"><div class="card" style="flex:1;text-align:center;margin:0"><b class="dsp" style="font-size:24px">'+n+'</b><div class="mut">אימונים</div></div><div class="card" style="flex:1;text-align:center;margin:0"><b class="dsp" style="font-size:24px">'+streak()+'</b><div class="mut">ימי רצף</div></div><div class="card" style="flex:1;text-align:center;margin:0"><b class="dsp" style="font-size:24px">'+avg+'%</b><div class="mut">ממוצע עמידה</div></div></div>'+
+ '<div class="card"><b>רמת התרגילים בכל קבוצת שרירים</b><div class="row" style="margin-top:10px;gap:4px">'+em+'</div></div>'+
+ (h.length?'<h2>אימונים אחרונים</h2><div class="mut">עמידה ביעד, ומתחת – הרמה</div><div class="card"><svg viewBox="0 0 300 130" width="100%" dir="ltr"><line x1="0" x2="100%" y1="10" y2="10" stroke="var(--bd)" stroke-dasharray="3"/>'+bars+"</svg></div><h2>שיאים אישיים</h2><div class=\"card\">"+prs+"</div>":'<div class="card mut">עוד אין אימונים. סיימו את האימון הראשון כדי לראות גרפים ושיאים.</div>')}
 
 obCss();
 applyDir();startTr();render();
