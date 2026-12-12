@@ -837,7 +837,7 @@ var TREX=Object.assign({"זה ימחק את כל הנתונים בכל המכש�
 OB_VIEWS.lang=function(){return '<div class="sp"></div><div style="text-align:center"><div style="font-size:48px">🌐</div><h1 style="margin:8px 0" dir="ltr">Language · שפה</h1><p class="mut" dir="ltr" style="margin:0 0 14px">Choose your language · בחרו שפה · Elige idioma · Choisis ta langue · Выберите язык · اختر لغتك</p></div>'+LANGS.map(function(p){return '<button class="obo" style="justify-content:center" onclick="obLang(\''+p[0]+'\')"><b style="font-size:20px">'+p[1]+'</b></button>'}).join("")+'<div class="sp"></div>'};
 function obLang(l){setLang(l);OB.step="welcome";render()}
 
-var APPV="18";
+var APPV="19";
 function obGoogleBtn(){return '<div class="mut" style="text-align:center;margin:10px 0 0">או</div><button class="btn sec" style="margin-top:8px;display:flex;align-items:center;justify-content:center;gap:10px" onclick="obGoogle()"><svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.1C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.6 5.9c4.4-4.1 7-10.1 7-17.6z"/><path fill="#FBBC05" d="M10.5 28.7c-.5-1.4-.8-3-.8-4.7s.3-3.2.8-4.7l-7.9-6.1C.9 16.4 0 20.1 0 24s.9 7.6 2.6 10.8l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.6-5.9c-2.1 1.4-4.9 2.3-8.3 2.3-6.3 0-11.6-4.1-13.5-9.8l-7.9 6.1C6.5 42.6 14.6 48 24 48z"/></svg>המשך עם Google</button>'}
 async function obGoogle(){obKeep();var e=$("oberr"),bad=function(m){OB.msg=m;if(e)e.textContent=m};var tb=$("obtm");if(tb&&!tb.checked)return bad("צריך לאשר את תנאי השימוש.");if(OB.busy)return;OB.busy=true;bad("פותחים את Google...");
  try{var c=await sbClient();if(!c)throw new Error("net");try{localStorage.setItem("fl_oauth","1")}catch(x){}
@@ -1091,6 +1091,44 @@ var __gb=obGoogleBtn;obGoogleBtn=function(){return __gb()+(APPLE_ON?'<button cla
 async function obApple(){obKeep();var e=$("oberr"),bad=function(m){OB.msg=m;if(e)e.textContent=m};var tb=$("obtm");if(tb&&!tb.checked)return bad("צריך לאשר את תנאי השימוש.");if(OB.busy)return;OB.busy=true;
  try{var c=await sbClient();if(!c)throw new Error("net");try{localStorage.setItem("fl_oauth","1")}catch(x){}var r=await c.auth.signInWithOAuth({provider:"apple",options:{redirectTo:location.origin+location.pathname}});if(r.error){OB.busy=false;try{localStorage.removeItem("fl_oauth")}catch(x){}return bad(nt("apFail"))}}catch(x){OB.busy=false;bad("אין חיבור לשרת. בדקו את האינטרנט ונסו שוב.")}}
 try{if(/type=recovery/.test(location.hash+location.search))OB.step="newpw";else if(!S&&OB.step==="welcome"&&!introSeen())OB.step="intro"}catch(e){}
+
+/* ===== v19: profile like the mockup + separate settings view ===== */
+(function(){var A={
+pSet:{he:"הגדרות",en:"Settings",es:"Ajustes",fr:"Réglages",ru:"Настройки",ar:"الإعدادات"},
+pEdit:{he:"עריכה",en:"Edit",es:"Editar",fr:"Modifier",ru:"Изменить",ar:"تعديل"},
+pRank:{he:"דרגה: {0}, {1} אימונים",en:"Rank: {0}, {1} workouts",es:"Rango: {0}, {1} entrenamientos",fr:"Rang : {0}, {1} séances",ru:"Ранг: {0}, тренировок: {1}",ar:"الرتبة: {0}، {1} تمارين"},
+pPlan:{he:"התוכנית והתרגילים שלי",en:"My plan and exercises",es:"Mi plan y ejercicios",fr:"Mon plan et exercices",ru:"Мой план и упражнения",ar:"خطتي وتماريني"},
+pCoach:{he:"מאמן",en:"Coach",es:"Entrenador",fr:"Coach",ru:"Тренер",ar:"المدرب"},
+pRanks:{he:"הדרגות",en:"Ranks",es:"Rangos",fr:"Rangs",ru:"Ранги",ar:"الرتب"},
+pCom:{he:"הקהילה שלי",en:"My community",es:"Mi comunidad",fr:"Ma communauté",ru:"Моё сообщество",ar:"مجتمعي"},
+pTrack:{he:"מסלול",en:"Track",es:"Ruta",fr:"Parcours",ru:"Трек",ar:"المسار"},
+pGoal:{he:"מטרה",en:"Goal",es:"Objetivo",fr:"Objectif",ru:"Цель",ar:"الهدف"},
+pDays:{he:"ימים בשבוע",en:"Days per week",es:"Días por semana",fr:"Jours par semaine",ru:"Дней в неделю",ar:"أيام في الأسبوع"},
+pAcct:{he:"חשבון",en:"Account",es:"Cuenta",fr:"Compte",ru:"Аккаунт",ar:"الحساب"},
+pLang:{he:"שפה",en:"Language",es:"Idioma",fr:"Langue",ru:"Язык",ar:"اللغة"},
+pPrefs:{he:"העדפות ותזכורות",en:"Preferences and reminders",es:"Preferencias y recordatorios",fr:"Préférences et rappels",ru:"Настройки и напоминания",ar:"التفضيلات والتذكيرات"},
+pFb:{he:"משוב ותמיכה",en:"Feedback and support",es:"Comentarios y soporte",fr:"Avis et assistance",ru:"Отзыв и поддержка",ar:"ملاحظات ودعم"},
+pOut:{he:"התנתקות",en:"Log out",es:"Cerrar sesión",fr:"Se déconnecter",ru:"Выйти",ar:"تسجيل الخروج"},
+pRs:{he:"איפוס והתחלה מחדש",en:"Reset and start over",es:"Restablecer y empezar de nuevo",fr:"Réinitialiser et recommencer",ru:"Сбросить и начать заново",ar:"إعادة الضبط والبدء من جديد"},
+pVer:{he:"גרסה",en:"Version",es:"Versión",fr:"Version",ru:"Версия",ar:"الإصدار"},
+pNoAc:{he:"לא מחובר",en:"Not signed in",es:"Sin sesión",fr:"Non connecté",ru:"Не выполнен вход",ar:"غير مسجل"}};
+for(var k in A)NT[k]=A[k];
+var st=document.createElement("style");st.textContent=".grp{border:1px solid var(--bd);background:var(--card);border-radius:18px;padding:0 16px;margin:0 0 14px}.gr{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 0;border-top:1px solid var(--bd);cursor:pointer;font-size:16px;width:100%;background:none;border-left:0;border-right:0;border-bottom:0;color:inherit;font-family:inherit;text-align:start}.gr:first-child{border-top:0}.gr .v{font-size:14px;color:var(--mut);display:flex;align-items:center;gap:6px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}";document.head.appendChild(st)})();
+function gRow(l,v,fn){return '<button class="gr"'+(fn?' onclick="'+fn+'"':' style="cursor:default"')+'><span>'+l+'</span><span class="v">'+(v==null?"":esc(String(v)))+(fn?' ‹':'')+'</span></button>'}
+function profile(){var t=T[S.tr],cur=rk(),n=(S.hist||[]).length,ini=(S.name||"?").trim().charAt(0).toUpperCase();
+ return '<div class="row" style="gap:14px;margin:6px 0 14px;align-items:center"><div style="width:64px;height:64px;border-radius:50%;background:var(--g);color:var(--acx);display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:900;flex:none">'+esc(ini)+'</div><div style="flex:1;min-width:0"><h1 style="margin:0;font-size:24px">'+esc(S.name||"")+'</h1><div class="mut" style="font-size:14px">'+nt("pRank",[RN[cur],n])+'</div></div><span style="flex:none;cursor:pointer" onclick="go(\'ranks\')">'+hemb(cur,52)+'</span><span style="color:var(--ac);font-weight:700;font-size:14px;cursor:pointer" onclick="go(\'set\')">'+nt("pEdit")+'</span></div>'+
+ '<div class="grp">'+gRow(nt("pPlan"),"","go('set')")+gRow(nt("pCoach"),"","go('coach')")+gRow(nt("pRanks"),RN[cur],"go('ranks')")+gRow(nt("pCom"),"","go('com')")+'</div>'+
+ '<div class="grp">'+gRow(nt("pTrack"),t.n,"go('set')")+gRow(nt("pGoal"),GOALS[S.goal]?GOALS[S.goal][0]:"","go('set')")+gRow(nt("pDays"),S.days,"go('set')")+'</div>'+
+ '<div class="grp">'+gRow(nt("pSet"),"","go('prefs')")+gRow(nt("pPrefs"),"","go('prefs')")+gRow(nt("howT"),"","go('how')")+gRow(nt("pFb"),"","go('fb')")+'</div>'+
+ '<button class="btn sec" onclick="appLogout()">'+nt("pOut")+'</button>'+
+ '<p class="mut" style="text-align:center;font-size:12px">'+nt("pVer")+' '+APPV+'</p><p class="mut" style="text-align:center">'+tx("האפליקציה אינה תחליף לייעוץ רפואי. במקרה של כאב או מצב בריאותי מיוחד התייעצו עם רופא.")+'</p>'}
+function prefsView(){return '<h1>'+nt("pSet")+'</h1>'+
+ '<div class="grp">'+gRow(nt("pAcct"),S.acct||nt("pNoAc"),"")+'</div>'+
+ nmCard()+prefCards()+
+ '<div class="card"><b>'+nt("pLang")+'</b>'+langPills(0)+'</div>'+
+ '<button class="btn sec" id="rsb" onclick="reset()">'+nt("pRs")+'</button>'+rsBox()}
+var __s19=settings;settings=function(){return view==="prefs"?prefsView():__s19()};
+var __n19=navOn;navOn=function(k){return view==="prefs"?k==="me":__n19(k)};
 
 obCss();
 applyDir();startTr();render();
