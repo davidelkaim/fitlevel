@@ -837,7 +837,7 @@ var TREX=Object.assign({"זה ימחק את כל הנתונים בכל המכש�
 OB_VIEWS.lang=function(){return '<div class="sp"></div><div style="text-align:center"><div style="font-size:48px">🌐</div><h1 style="margin:8px 0" dir="ltr">Language · שפה</h1><p class="mut" dir="ltr" style="margin:0 0 14px">Choose your language · בחרו שפה · Elige idioma · Choisis ta langue · Выберите язык · اختر لغتك</p></div>'+LANGS.map(function(p){return '<button class="obo" style="justify-content:center" onclick="obLang(\''+p[0]+'\')"><b style="font-size:20px">'+p[1]+'</b></button>'}).join("")+'<div class="sp"></div>'};
 function obLang(l){setLang(l);OB.step="welcome";render()}
 
-var APPV="20";
+var APPV="21";
 function obGoogleBtn(){return '<div class="mut" style="text-align:center;margin:10px 0 0">או</div><button class="btn sec" style="margin-top:8px;display:flex;align-items:center;justify-content:center;gap:10px" onclick="obGoogle()"><svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.1C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.6 5.9c4.4-4.1 7-10.1 7-17.6z"/><path fill="#FBBC05" d="M10.5 28.7c-.5-1.4-.8-3-.8-4.7s.3-3.2.8-4.7l-7.9-6.1C.9 16.4 0 20.1 0 24s.9 7.6 2.6 10.8l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.6-5.9c-2.1 1.4-4.9 2.3-8.3 2.3-6.3 0-11.6-4.1-13.5-9.8l-7.9 6.1C6.5 42.6 14.6 48 24 48z"/></svg>המשך עם Google</button>'}
 async function obGoogle(){obKeep();var e=$("oberr"),bad=function(m){OB.msg=m;if(e)e.textContent=m};var tb=$("obtm");if(tb&&!tb.checked)return bad("צריך לאשר את תנאי השימוש.");if(OB.busy)return;OB.busy=true;bad("פותחים את Google...");
  try{var c=await sbClient();if(!c)throw new Error("net");try{localStorage.setItem("fl_oauth","1")}catch(x){}
@@ -1124,7 +1124,7 @@ function profile(){var t=T[S.tr],cur=rk(),n=(S.hist||[]).length,ini=(S.name||"?"
  '<p class="mut" style="text-align:center;font-size:12px">'+nt("pVer")+' '+APPV+'</p><p class="mut" style="text-align:center">'+tx("האפליקציה אינה תחליף לייעוץ רפואי. במקרה של כאב או מצב בריאותי מיוחד התייעצו עם רופא.")+'</p>'}
 function prefsView(){return '<h1>'+nt("pSet")+'</h1>'+
  '<div class="grp">'+gRow(nt("pAcct"),S.acct||nt("pNoAc"),"")+'</div>'+
- nmCard()+prefCards()+
+ goalCard()+nmCard()+prefCards()+
  '<div class="card"><b>'+nt("pLang")+'</b>'+langPills(0)+'</div>'+
  '<button class="btn sec" id="rsb" onclick="reset()">'+nt("pRs")+'</button>'+rsBox()}
 var __s19=settings;settings=function(){return view==="prefs"?prefsView():__s19()};
@@ -1143,6 +1143,56 @@ function prog(){var h=S.hist.slice(-10),cur=rk(),n=S.hist.length,
  '<div class="row" style="gap:8px;margin:0 0 14px"><div class="card" style="flex:1;text-align:center;margin:0"><b class="dsp" style="font-size:24px">'+n+'</b><div class="mut">אימונים</div></div><div class="card" style="flex:1;text-align:center;margin:0"><b class="dsp" style="font-size:24px">'+streak()+'</b><div class="mut">ימי רצף</div></div><div class="card" style="flex:1;text-align:center;margin:0"><b class="dsp" style="font-size:24px">'+avg+'%</b><div class="mut">ממוצע עמידה</div></div></div>'+
  '<div class="card"><b>רמת התרגילים בכל קבוצת שרירים</b><div class="row" style="margin-top:10px;gap:4px">'+em+'</div></div>'+
  (h.length?'<h2>אימונים אחרונים</h2><div class="mut">עמידה ביעד, ומתחת – הרמה</div><div class="card"><svg viewBox="0 0 300 130" width="100%" dir="ltr"><line x1="0" x2="100%" y1="10" y2="10" stroke="var(--bd)" stroke-dasharray="3"/>'+bars+"</svg></div><h2>שיאים אישיים</h2><div class=\"card\">"+prs+"</div>":'<div class="card mut">עוד אין אימונים. סיימו את האימון הראשון כדי לראות גרפים ושיאים.</div>')}
+
+/* ===== v21: weight goals use a slider; goal editing lives in settings ===== */
+(function(){var A={
+glYou:{he:"היעד שלך",en:"Your goal",es:"Tu objetivo",fr:"Ton objectif",ru:"Твоя цель",ar:"هدفك"},
+glDown:{he:"ירידה של {0} ק״ג · {1}%",en:"Lose {0} kg · {1}%",es:"Bajar {0} kg · {1}%",fr:"Perdre {0} kg · {1}%",ru:"Сбросить {0} кг · {1}%",ar:"خسارة {0} كغ · {1}%"},
+glUp:{he:"עלייה של {0} ק״ג · {1}%",en:"Gain {0} kg · {1}%",es:"Subir {0} kg · {1}%",fr:"Prendre {0} kg · {1}%",ru:"Набрать {0} кг · {1}%",ar:"زيادة {0} كغ · {1}%"},
+glNow:{he:"עכשיו {0}",en:"Now {0}",es:"Ahora {0}",fr:"Maintenant {0}",ru:"Сейчас {0}",ar:"الآن {0}"},
+glMin:{he:"מתחת לגיל 18 אפשר עד 30% מהמשקל שלך.",en:"Under 18 you can choose up to 30% of your weight.",es:"Menores de 18 pueden elegir hasta el 30% de su peso.",fr:"Avant 18 ans, jusqu'à 30 % de ton poids.",ru:"До 18 лет можно выбрать до 30% веса.",ar:"تحت سن 18 يمكنك اختيار حتى 30% من وزنك."},
+glHint:{he:"גוררים את הנקודה כדי לבחור את היעד. הזינו קודם את המשקל הנוכחי.",en:"Drag the dot to choose your goal. Enter your current weight first.",es:"Arrastra el punto para elegir tu objetivo. Primero escribe tu peso actual.",fr:"Fais glisser le point pour choisir ton objectif. Saisis d'abord ton poids actuel.",ru:"Перетащите точку, чтобы выбрать цель. Сначала введите текущий вес.",ar:"اسحب النقطة لاختيار هدفك. أدخل وزنك الحالي أولاً."},
+glMy:{he:"היעד שלי",en:"My goal",es:"Mi objetivo",fr:"Mon objectif",ru:"Моя цель",ar:"هدفي"},
+glChg:{he:"שינוי יעד",en:"Change goal",es:"Cambiar objetivo",fr:"Changer d'objectif",ru:"Изменить цель",ar:"تغيير الهدف"}};
+for(var k in A)NT[k]=A[k]})();
+function isW(k){return k==="gain"||k==="loss"}
+function r1(x){return Math.round(x*10)/10}
+function pf(v){return parseFloat(String(v==null?"":v).replace(",","."))}
+function gMax(k,age,w){var wt=w>0?w:(age<18?60:80),m=age<18?Math.floor(wt*.3*2)/2:40;if(k==="loss")m=Math.min(m,Math.max(.5,wt-30));return Math.max(.5,m)}
+function gStepVal(s,k,age,w){var m=gMax(k,age,w),v=pf(s);if(!(v>0))v=Math.min(3,m);return Math.min(m,Math.max(.5,Math.round(v*2)/2))}
+function gSlPrev(k,wt,st){return wt?nt(k==="loss"?"glDown":"glUp",[st,Math.round(st/wt*100)]):""}
+function gSlHtml(k,age,w,step,ctx){var wt=w>0?w:0,m=gMax(k,age,w),st=gStepVal(step,k,age,w),t=wt?r1(k==="loss"?wt-st:wt+st):0;
+ return '<div class="card"><div class="row" style="justify-content:space-between;align-items:baseline"><b>'+nt("glYou")+'</b><span class="mut" id="gsp" style="font-size:13px">'+gSlPrev(k,wt,st)+'</span></div>'+
+ '<div class="dsp" id="gsv" style="font-size:40px;font-weight:800;text-align:start">'+(wt?t+' ק״ג':'—')+'</div>'+
+ '<input type="range" dir="ltr" min="0.5" max="'+m+'" step="0.5" value="'+st+'" '+(wt?'':'disabled ')+'oninput="gSlUpd(this.value,\''+ctx+'\')" style="width:100%;margin:12px 0 4px;accent-color:var(--ac)">'+
+ '<div class="row" dir="ltr" style="justify-content:space-between;font-size:12px;color:var(--mut)"><span>'+(wt?nt("glNow",[wt]):'')+'</span><span>'+(wt?r1(k==="loss"?wt-m:wt+m):'')+'</span></div>'+
+ (wt?'':'<p class="mut" style="font-size:13px;margin:8px 0 0">'+nt("glHint")+'</p>')+(age<18?'<p class="mut" style="font-size:13px;margin:8px 0 0">'+nt("glMin")+'</p>':'')+'</div>'}
+function gSlCtx(ctx){var e=$(ctx==="ob"?"obgv":"gcv");
+ if(ctx==="ob")return{k:gkCur(),a:+D.age||18,w:pf(e?e.value:D.gv)};
+ if(ctx==="ch")return{k:S.gch.k,a:S.age,w:pf(e?e.value:S.gch.v)};
+ return{k:S.goalDef.k,a:S.age,w:S.goalDef.cur}}
+function gSlUpd(v,ctx){var c=gSlCtx(ctx),st=gStepVal(v,c.k,c.a,c.w);
+ if(ctx==="ob")D.gs=st;else if(ctx==="ch")S.gch.step=st;else S.gnx.step=st;
+ var a=$("gsv"),b=$("gsp");if(a)a.textContent=r1(c.k==="loss"?c.w-st:c.w+st)+" ק״ג";if(b)b.textContent=gSlPrev(c.k,c.w,st)}
+function gWChg(ctx){var e=$(ctx==="ob"?"obgv":"gcv");if(!e)return;if(ctx==="ob")D.gv=e.value;else S.gch.v=e.value;setTimeout(render,0)}
+function gText(G){var k=G.k,m=GKM[k],st=r1(Math.abs(G.target-G.start));return m.t+": "+(k==="gain"||k==="loss"?st+" ק״ג":k==="push"?G.target:k==="run"?G.target+" דקות":k==="flex"?G.target+" ס״מ מהרצפה":G.target+" אימונים")}
+OB_VIEWS.gtarget=function(){var a=+D.age||18,ks=gKinds(D.goal,a),k=gkCur(),m=GKM[k],o=gOpts(k,a,0),w=pf(D.gv),st=isW(k)?gStepVal(D.gs,k,a,w):(D.gs&&o.indexOf(D.gs)>=0?D.gs:o[1]||o[0]);D.gk=k;D.gs=st;
+ var minor=(D.goal==="l"&&a<18);
+ return obTop()+obHead('מה היעד הראשון שלך?','הדרגה שלך עולה בכל פעם שאתה מגיע ליעד.')+(minor?'<div class="card"><b>יעד כושר במקום משקל</b><p class="mut" style="margin:4px 0 0">מתחת לגיל 18 אנחנו לא מציבים יעד של ירידה במשקל. אם המשקל מטריד אותך, כדאי לדבר עם הורה או רופא. בינתיים נתקדם בכושר ובהתמדה.</p></div>':'')+
+ '<label>סוג היעד</label><div class="opts">'+ks.map(function(x){return '<div class="opt'+(k===x?' on':'')+'" onclick="obGk(\''+x+'\')">'+GKM[x].t+'</div>'}).join("")+'</div>'+
+ (k==="cons"?'':'<label>'+m.q+'</label><input type="number" step="0.1" id="obgv" inputmode="decimal" value="'+esc(D.gv||"")+'" placeholder="'+m.u+'"'+(isW(k)?' onchange="gWChg(\'ob\')"':'')+'>')+
+ (isW(k)?gSlHtml(k,a,w,st,"ob"):'<label>'+m.s+'</label><div class="opts">'+o.map(function(x){return '<div class="opt'+(st===x?' on':'')+'" onclick="obGs('+x+')">'+x+'</div>'}).join("")+'</div>')+'<div class="oberr">'+esc(OB.msg)+'</div><div class="sp"></div>'+obNext('המשך','obGt()')};
+var __ogt=obGt;obGt=function(){var k=gkCur();if(isW(k)){var e=$("obgv");if(e)D.gv=e.value;D.gs=gStepVal(D.gs,k,+D.age||18,pf(D.gv))}return __ogt()};
+function gchgView(){var c=S.gch,k=c.k,m=GKM[k],o=gOpts(k,S.age,rk()),w=pf(c.v),st=isW(k)?gStepVal(c.step,k,S.age,w):(c.step&&o.indexOf(c.step)>=0?c.step:o[1]||o[0]);c.step=st;
+ return '<h1>החלפת יעד</h1><p class="mut">החלפת היעד תאפס את ההתקדמות ביעד הנוכחי. הדרגה שלך נשארת.</p><div class="card"><label>סוג היעד</label><div class="opts">'+gChKinds().map(function(x){return '<div class="opt'+(k===x?' on':'')+'" onclick="gChKind(\''+x+'\')">'+GKM[x].t+'</div>'}).join("")+'</div>'+
+ (k==="cons"?'':'<label>'+m.q+'</label><input type="number" step="0.1" id="gcv" inputmode="decimal" value="'+esc(c.v||"")+'" placeholder="'+m.u+'"'+(isW(k)?' onchange="gWChg(\'ch\')"':'')+'>')+
+ (isW(k)?'</div>'+gSlHtml(k,S.age,w,st,"ch")+'<div class="card" style="padding-top:0"><div class="oberr" id="gcm"></div>':'<label>'+m.s+'</label><div class="opts">'+o.map(function(x){return '<div class="opt'+(st===x?' on':'')+'" onclick="gChStep('+x+')">'+x+'</div>'}).join("")+'</div><div class="oberr" id="gcm"></div>')+'</div><button class="btn" onclick="gChGo()">התחלת היעד</button>'}
+var __gcg=gChGo;gChGo=function(){if(S.gch&&isW(S.gch.k)){gChRead();S.gch.step=gStepVal(S.gch.step,S.gch.k,S.age,pf(S.gch.v))}return __gcg()};
+var __gno=gNextOpen;gNextOpen=function(){__gno();var G=S.goalDef;if(isW(G.k)){S.gnx.step=gStepVal(3,G.k,S.age,G.cur);render()}};
+function gnextView(){var G=S.goalDef,k=G.k,o=gOpts(k,S.age,rk()),m=GKM[k],h='<h1>'+RN[rk()]+'</h1><p class="mut">הגעת ליעד ועלית דרגה. הגדירו את היעד הבא.</p>';
+ if(isW(k)){S.gnx.step=gStepVal(S.gnx.step,k,S.age,G.cur);return h+gSlHtml(k,S.age,G.cur,S.gnx.step,"nx")+'<button class="btn" onclick="gNextGo()">התחלת היעד</button>'}
+ return h+'<div class="card"><b>'+m.s+'</b><div class="opts" style="margin-top:8px">'+o.map(function(x){return '<div class="opt'+(S.gnx.step===x?' on':'')+'" onclick="gNextPick('+x+')">'+x+'</div>'}).join('')+'</div><p class="mut" style="margin-bottom:0">יעד: '+gText({k:k,start:G.cur,target:k==="cons"?S.gnx.step:G.cur+G.d*S.gnx.step})+'</p></div><button class="btn" onclick="gNextGo()">התחלת היעד</button>'}
+function goalCard(){var G=S.goalDef;if(!G)return"";return '<div class="card"><b>'+nt("glMy")+'</b><p style="margin:6px 0">'+gText(G)+'</p><div class="bar"><i style="width:'+gPct()+'%"></i></div><button class="btn sec" onclick="gChOpen()">'+nt("glChg")+'</button></div>'}
 
 obCss();
 applyDir();startTr();render();
